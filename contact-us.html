@@ -1,0 +1,69 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Contact Us - Life Assistant 360</title>
+<meta name="description" content="Contact Life Assistant 360 for questions, suggestions and feedback.">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#f1f5f9;color:#1e293b;padding:20px;line-height:1.6}
+.container{max-width:650px;margin:30px auto;background:white;padding:30px;border-radius:14px;box-shadow:0 4px 20px #0001}
+h1{color:#2563eb;margin-bottom:12px}
+p{margin-bottom:18px}
+label{display:block;font-weight:bold;margin:15px 0 6px}
+input,textarea{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:8px;font-size:16px}
+textarea{min-height:120px;resize:vertical}
+button{width:100%;padding:13px;background:#2563eb;color:white;border:0;border-radius:8px;margin-top:18px;font-size:16px;cursor:pointer}
+.back{display:block;margin-top:22px;text-decoration:none;color:#2563eb}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>Contact Us</h1>
+<p>Have a question, suggestion or feedback about Life Assistant 360? You can contact us by email.</p>
+
+<p><strong>Email:</strong> [Add your contact email address]</p>
+
+<form id="contactForm">
+<label for="name">Your Name</label>
+<input id="name" type="text" required placeholder="Enter your name">
+
+<label for="email">Your Email</label>
+<input id="email" type="email" required placeholder="Enter your email">
+
+<label for="message">Your Message</label>
+<textarea id="message" required placeholder="Write your message"></textarea>
+
+<button type="submit">Send Message</button>
+</form>
+
+<a class="back" href="index.html">← Back to Home</a>
+</div>
+
+<script>
+document.getElementById("contactForm").addEventListener("submit",function(e){
+e.preventDefault();
+
+const name=document.getElementById("name").value.trim();
+const email=document.getElementById("email").value.trim();
+const message=document.getElementById("message").value.trim();
+
+const recipient="YOUR_EMAIL@example.com";
+
+if(recipient==="YOUR_EMAIL@example.com"){
+alert("Please add your real email address in the contact page code first.");
+return;
+}
+
+const subject=encodeURIComponent("Life Assistant 360 - Contact Message");
+const body=encodeURIComponent(
+"Name: "+name+"\nEmail: "+email+"\n\nMessage:\n"+message
+);
+
+window.location.href="mailto:"+recipient+"?subject="+subject+"&body="+body;
+});
+</script>
+</body>
+</html>
