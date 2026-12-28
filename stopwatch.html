@@ -1,0 +1,291 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stopwatch</title>
+
+<style>
+*{
+  box-sizing:border-box;
+}
+
+body{
+  margin:0;
+  min-height:100vh;
+  background:#ffffff;
+  font-family:Arial, sans-serif;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  color:#111;
+}
+
+#selectScreen,
+#timerScreen{
+  width:100%;
+  text-align:center;
+  padding:25px;
+}
+
+#selectScreen h1{
+  font-size:32px;
+  margin-bottom:40px;
+}
+
+.options{
+  display:flex;
+  justify-content:center;
+  gap:18px;
+  flex-wrap:wrap;
+}
+
+.option{
+  width:190px;
+  padding:25px 15px;
+  border:2px solid #ddd;
+  border-radius:14px;
+  background:white;
+  cursor:pointer;
+  font-size:21px;
+  font-weight:bold;
+  transition:.2s;
+}
+
+.option:hover{
+  transform:translateY(-4px);
+  border-color:#2563eb;
+  box-shadow:0 5px 15px #0001;
+}
+
+.option:nth-child(1){color:#2563eb}
+.option:nth-child(2){color:#7c3aed}
+.option:nth-child(3){color:#16a34a}
+
+#timerScreen{
+  display:none;
+}
+
+#display{
+  font-size:clamp(38px, 10vw, 115px);
+  font-weight:bold;
+  font-family:Arial, sans-serif;
+  font-variant-numeric:tabular-nums;
+  white-space:nowrap;
+  margin-bottom:35px;
+  letter-spacing:1px;
+}
+
+.controls{
+  display:flex;
+  justify-content:center;
+  gap:18px;
+}
+
+button.control{
+  border:0;
+  border-radius:50px;
+  padding:15px 40px;
+  min-width:145px;
+  font-size:19px;
+  font-weight:bold;
+  color:white;
+  cursor:pointer;
+}
+
+#startBtn{
+  background:#16b52d;
+}
+
+#resetBtn{
+  background:#f01818;
+}
+
+button.control:active{
+  transform:scale(.96);
+}
+
+@media(max-width:600px){
+  #selectScreen h1{font-size:25px}
+  .option{width:100%;max-width:300px}
+  #display{letter-spacing:0}
+  button.control{
+    min-width:115px;
+    padding:13px 25px;
+    font-size:16px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<!-- FIRST SCREEN -->
+<div id="selectScreen">
+
+  <h1>Select Timer Type</h1>
+
+  <div class="options">
+
+    <button class="option" onclick="chooseMode('hours')">
+      Hours
+    </button>
+
+    <button class="option" onclick="chooseMode('minutes')">
+      Minutes
+    </button>
+
+    <button class="option" onclick="chooseMode('seconds')">
+      Seconds Only
+    </button>
+
+  </div>
+</div>
+
+
+<!-- TIMER SCREEN -->
+<div id="timerScreen">
+
+  <div id="display">00:00:00.000</div>
+
+  <div class="controls">
+
+    <button class="control" id="startBtn" onclick="toggleTimer()">
+      START
+    </button>
+
+    <button class="control" id="resetBtn" onclick="resetTimer()">
+      RESET
+    </button>
+
+  </div>
+
+</div>
+
+
+<script>
+let mode = "hours";
+let running = false;
+let startTime = 0;
+let elapsed = 0;
+let animationFrame = null;
+
+const display = document.getElementById("display");
+const startBtn = document.getElementById("startBtn");
+
+function chooseMode(selectedMode){
+
+  mode = selectedMode;
+
+  document.getElementById("selectScreen").style.display = "none";
+  document.getElementById("timerScreen").style.display = "block";
+
+  resetTimer();
+  updateDisplay(0);
+}
+
+function formatTime(ms){
+
+  let totalMs = Math.floor(ms);
+
+  let hours = Math.floor(totalMs / 3600000);
+  let minutes = Math.floor((totalMs % 3600000) / 60000);
+  let seconds = Math.floor((totalMs % 60000) / 1000);
+  let milliseconds = totalMs % 1000;
+
+  let h = String(hours).padStart(2,"0");
+  let m = String(minutes).padStart(2,"0");
+  let s = String(seconds).padStart(2,"0");
+  let milli = String(milliseconds).padStart(3,"0");
+
+  if(mode === "hours"){
+    return h + ":" + m + ":" + s + "." + milli;
+  }
+
+  if(mode === "minutes"){
+    let totalMinutes = Math.floor(totalMs / 60000);
+    return String(totalMinutes).padStart(2,"0") + ":" + s + "." + milli;
+  }
+
+  return s + "." + milli;
+}
+
+function updateDisplay(ms){
+  display.textContent = formatTime(ms);
+}
+
+function tick(){
+
+  if(!running) return;
+
+  elapsed = performance.now() - startTime;
+
+  updateDisplay(elapsed);
+
+  animationFrame = requestAnimationFrame(tick);
+}
+
+function toggleTimer(){
+
+  if(!document.getElementById("timerScreen").style.display ||
+     document.getElementById("timerScreen").style.display === "none"){
+    return;
+  }
+
+  if(running){
+
+    running = false;
+    elapsed = performance.now() - startTime;
+
+    cancelAnimationFrame(animationFrame);
+    startBtn.textContent = "START";
+
+    updateDisplay(elapsed);
+
+  }else{
+
+    running = true;
+    startTime = performance.now() - elapsed;
+
+    startBtn.textContent = "PAUSE";
+
+    animationFrame = requestAnimationFrame(tick);
+  }
+}
+
+function resetTimer(){
+
+  running = false;
+  cancelAnimationFrame(animationFrame);
+
+  elapsed = 0;
+
+  startBtn.textContent = "START";
+
+  updateDisplay(0);
+}
+
+document.addEventListener("keydown",function(event){
+
+  if(event.code === "Space"){
+
+    event.preventDefault();
+
+    if(document.getElementById("timerScreen").style.display !== "none"){
+      toggleTimer();
+    }
+  }
+
+  if(event.key.toLowerCase() === "r"){
+
+    if(document.getElementById("timerScreen").style.display !== "none"){
+      resetTimer();
+    }
+  }
+
+});
+</script>
+
+</body>
+</html>
