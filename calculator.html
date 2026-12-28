@@ -1,0 +1,159 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calculator - Life Assistant 360</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ padding:20px;
+ min-height:100vh;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ font-family:Arial,sans-serif;
+ background:linear-gradient(135deg,#142b50,#1765c1);
+}
+.calculator{
+ width:100%;
+ max-width:380px;
+ background:#fff;
+ padding:22px;
+ border-radius:22px;
+ box-shadow:0 15px 40px #0003;
+}
+h1{
+ text-align:center;
+ color:#173b68;
+ font-size:25px;
+ margin:0 0 18px;
+}
+#display{
+ width:100%;
+ height:75px;
+ border:0;
+ border-radius:12px;
+ background:#edf3fb;
+ text-align:right;
+ padding:15px;
+ font-size:30px;
+ color:#172033;
+ margin-bottom:16px;
+}
+.buttons{
+ display:grid;
+ grid-template-columns:repeat(4,1fr);
+ gap:10px;
+}
+button{
+ height:62px;
+ border:0;
+ border-radius:12px;
+ background:#edf2f8;
+ font-size:21px;
+ font-weight:bold;
+ cursor:pointer;
+}
+button:active{transform:scale(.96)}
+.operator{background:#dceaff;color:#1765c1}
+.clear{background:#ffe6e6;color:#d22}
+.equal{background:#1765c1;color:white}
+.zero{grid-column:span 2}
+.home{
+ display:block;
+ text-align:center;
+ margin-top:20px;
+ text-decoration:none;
+ color:#1765c1;
+ font-weight:bold;
+}
+</style>
+</head>
+<body>
+
+<div class="calculator">
+<h1>Calculator</h1>
+
+<input id="display" value="0" readonly>
+
+<div class="buttons">
+<button class="clear" onclick="clearDisplay()">AC</button>
+<button onclick="del()">DEL</button>
+<button class="operator" onclick="percent()">%</button>
+<button class="operator" onclick="add('/')">÷</button>
+
+<button onclick="add('7')">7</button>
+<button onclick="add('8')">8</button>
+<button onclick="add('9')">9</button>
+<button class="operator" onclick="add('*')">×</button>
+
+<button onclick="add('4')">4</button>
+<button onclick="add('5')">5</button>
+<button onclick="add('6')">6</button>
+<button class="operator" onclick="add('-')">−</button>
+
+<button onclick="add('1')">1</button>
+<button onclick="add('2')">2</button>
+<button onclick="add('3')">3</button>
+<button class="operator" onclick="add('+')">+</button>
+
+<button class="zero" onclick="add('0')">0</button>
+<button onclick="add('.')">.</button>
+<button class="equal" onclick="calculate()">=</button>
+</div>
+
+<a class="home" href="index.html">← Back to Home</a>
+</div>
+
+<script>
+const display=document.getElementById("display");
+let expression="";
+
+function add(value){
+ if(display.value==="Error") expression="";
+ expression+=value;
+ display.value=expression||"0";
+}
+
+function clearDisplay(){
+ expression="";
+ display.value="0";
+}
+
+function del(){
+ expression=expression.slice(0,-1);
+ display.value=expression||"0";
+}
+
+function calculate(){
+ try{
+  if(!expression || !/^[0-9+\-*/.() ]+$/.test(expression)) return;
+  let result=Function('"use strict";return ('+expression+')')();
+  if(!Number.isFinite(result)) throw Error();
+  expression=String(Number(result.toPrecision(12)));
+  display.value=expression;
+ }catch(e){
+  expression="";
+  display.value="Error";
+ }
+}
+
+function percent(){
+ try{
+  if(!expression || !/^[0-9+\-*/.() ]+$/.test(expression)) return;
+  let result=Function('"use strict";return ('+expression+')')();
+  if(!Number.isFinite(result)) throw Error();
+  expression=String(result/100);
+  display.value=expression;
+ }catch(e){
+  expression="";
+  display.value="Error";
+ }
+}
+</script>
+
+</body>
+</html>
