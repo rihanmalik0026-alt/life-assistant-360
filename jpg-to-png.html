@@ -1,0 +1,185 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JPG to PNG Converter - Life Assistant 360</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial;background:#f3f5fa;color:#222;padding:18px}
+.container{max-width:750px;margin:20px auto;background:white;padding:24px;border-radius:15px;box-shadow:0 4px 20px #0001}
+h1{text-align:center;color:#315bea;margin-bottom:8px}
+.subtitle{text-align:center;color:#666;margin-bottom:25px}
+.upload{border:2px dashed #315bea;padding:25px;text-align:center;border-radius:12px;background:#f7f9ff}
+input,button{width:100%;padding:12px;border-radius:8px;font-size:15px;margin-top:12px}
+input{border:1px solid #ccc}
+button{border:0;background:#315bea;color:white;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.5}
+.preview{margin-top:20px;background:#f5f6fa;padding:15px;border-radius:10px;text-align:center}
+.preview img{max-width:100%;max-height:300px;object-fit:contain;margin-top:12px}
+.result{margin-top:18px;background:#eef5ff;padding:15px;border-radius:10px;line-height:1.8}
+.download{display:block;text-align:center;background:#159447;color:white;padding:13px;border-radius:8px;text-decoration:none;margin-top:15px;font-weight:bold}
+.info{margin-top:28px;line-height:1.7}
+.info h2{color:#315bea;margin:15px 0 8px}
+.info li{margin-left:20px}
+#status{margin-top:12px;text-align:center;color:#315bea;font-weight:bold}
+</style>
+</head>
+<body>
+<div class="container">
+
+<h1>JPG to PNG Converter</h1>
+<p class="subtitle">Convert JPG images into PNG format online for free</p>
+
+<div class="upload">
+<h3>Select JPG Image</h3>
+<p style="color:#666;margin:8px">Choose a JPG or JPEG image</p>
+<input type="file" id="file" accept="image/jpeg,.jpg,.jpeg">
+</div>
+
+<div class="preview">
+<b>Image Preview</b>
+<img id="preview" alt="Image preview" style="display:none">
+<p id="originalInfo" style="margin-top:10px;color:#555"></p>
+</div>
+
+<button id="convert">Convert to PNG</button>
+<p id="status"></p>
+
+<div class="result" id="result" style="display:none">
+<h3>Conversion Complete</h3>
+<p id="newInfo"></p>
+<a id="download" class="download" download="converted-image.png">Download PNG Image</a>
+</div>
+
+<div class="info">
+<h2>About JPG to PNG Converter</h2>
+<p>This tool converts JPG and JPEG images into PNG format using your browser.</p>
+
+<h2>Supported Input Formats</h2>
+<ul><li>JPG</li><li>JPEG</li></ul>
+
+<h2>Output Format</h2>
+<ul><li>PNG</li></ul>
+
+<h2>Features</h2>
+<ul>
+<li>Convert JPG to PNG.</li>
+<li>Preview the selected image.</li>
+<li>Download the converted PNG.</li>
+<li>Free online conversion.</li>
+<li>No account required.</li>
+</ul>
+
+<h2>Important Information</h2>
+<ul>
+<li>Converting JPG to PNG does not restore image quality lost during JPG compression.</li>
+<li>PNG files may be larger than the original JPG.</li>
+<li>JPG images do not contain transparent areas. Converting them to PNG does not create transparency.</li>
+<li>Very large images may require more device memory.</li>
+</ul>
+
+<h2>Privacy</h2>
+<p>Image conversion takes place in your browser. Your image is not uploaded to our server by this tool.</p>
+</div>
+</div>
+
+<script>
+const fileInput=document.getElementById("file");
+const preview=document.getElementById("preview");
+const statusText=document.getElementById("status");
+let selectedImage=null;
+let originalURL=null;
+let convertedURL=null;
+
+fileInput.addEventListener("change",()=>{
+ const file=fileInput.files[0];
+ if(!file)return;
+
+ if(file.type!=="image/jpeg"){
+  alert("Please select a JPG or JPEG image.");
+  fileInput.value="";
+  return;
+ }
+
+ selectedImage=file;
+
+ if(originalURL)URL.revokeObjectURL(originalURL);
+ if(convertedURL)URL.revokeObjectURL(convertedURL);
+
+ originalURL=URL.createObjectURL(file);
+ const img=new Image();
+
+ img.onload=()=>{
+  preview.src=originalURL;
+  preview.style.display="block";
+  document.getElementById("originalInfo").textContent=
+   "Original: "+img.naturalWidth+" × "+img.naturalHeight+
+   " px | "+(file.size/1024).toFixed(2)+" KB";
+  document.getElementById("result").style.display="none";
+  statusText.textContent="JPG image selected successfully.";
+  selectedImage={file,img};
+ };
+
+ img.onerror=()=>{
+  statusText.textContent="Could not read image.";
+ };
+
+ img.src=originalURL;
+});
+
+document.getElementById("convert").addEventListener("click",()=>{
+ if(!selectedImage){
+  alert("Please select a JPG image first.");
+  return;
+ }
+
+ const button=document.getElementById("convert");
+ button.disabled=true;
+ button.textContent="Converting...";
+ statusText.textContent="Please wait...";
+
+ try{
+  const img=selectedImage.img;
+  const canvas=document.createElement("canvas");
+  canvas.width=img.naturalWidth;
+  canvas.height=img.naturalHeight;
+
+  const ctx=canvas.getContext("2d");
+  ctx.drawImage(img,0,0);
+
+  canvas.toBlob(blob=>{
+   if(!blob){
+    statusText.textContent="Conversion failed.";
+    button.disabled=false;
+    button.textContent="Convert to PNG";
+    return;
+   }
+
+   if(convertedURL)URL.revokeObjectURL(convertedURL);
+   convertedURL=URL.createObjectURL(blob);
+
+   const link=document.getElementById("download");
+   link.href=convertedURL;
+   link.download="converted-image.png";
+
+   document.getElementById("newInfo").textContent=
+    "PNG Size: "+(blob.size/1024).toFixed(2)+" KB";
+
+   document.getElementById("result").style.display="block";
+   statusText.textContent="JPG converted to PNG successfully.";
+
+   button.disabled=false;
+   button.textContent="Convert to PNG";
+  },"image/png");
+
+ }catch(error){
+  statusText.textContent="Conversion failed. Please try again.";
+  button.disabled=false;
+  button.textContent="Convert to PNG";
+ }
+});
+</script>
+</body>
+</html>
