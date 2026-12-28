@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PNG to JPG Converter - Life Assistant 360</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#f1f5f9;color:#1e293b;padding:20px}
+.container{max-width:650px;margin:30px auto;background:white;padding:25px;border-radius:15px;box-shadow:0 5px 25px #0001}
+h1{text-align:center;color:#2563eb;margin-bottom:10px}
+p{text-align:center;color:#64748b;margin-bottom:20px;line-height:1.5}
+.upload{border:2px dashed #2563eb;padding:30px;text-align:center;border-radius:12px;margin:20px 0}
+input{max-width:100%;margin-top:15px}
+label{display:block;margin:18px 0 8px;font-weight:bold}
+select,button{width:100%;padding:13px;border-radius:8px;border:1px solid #cbd5e1;font-size:16px}
+button{background:#2563eb;color:white;border:0;margin-top:15px;cursor:pointer;font-weight:bold}
+button:disabled{background:#94a3b8;cursor:not-allowed}
+.preview{text-align:center;margin-top:20px}
+img{max-width:100%;max-height:300px;margin-top:12px;border-radius:8px}
+.result{background:#eff6ff;padding:15px;border-radius:8px;margin-top:15px;display:none}
+.back{display:block;text-align:center;margin-top:20px;color:#2563eb;text-decoration:none}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>PNG to JPG Converter</h1>
+<p>Convert PNG images into JPG format quickly and easily.</p>
+
+<div class="upload">
+<strong>Select PNG Image</strong><br>
+<input type="file" id="file" accept="image/png">
+</div>
+
+<label for="quality">JPG Quality</label>
+<select id="quality">
+<option value="0.95">High Quality</option>
+<option value="0.8" selected>Medium Quality</option>
+<option value="0.6">Low Size</option>
+</select>
+
+<button id="convert" disabled>Convert to JPG</button>
+
+<div class="preview" id="preview"></div>
+<div class="result" id="result"></div>
+<button id="download" style="display:none">Download JPG</button>
+
+<a class="back" href="index.html">← Back to Home</a>
+</div>
+
+<script>
+const fileInput=document.getElementById("file");
+const convertBtn=document.getElementById("convert");
+const downloadBtn=document.getElementById("download");
+const preview=document.getElementById("preview");
+const result=document.getElementById("result");
+
+let jpgUrl=null;
+let originalName="converted";
+
+fileInput.addEventListener("change",()=>{
+preview.innerHTML="";
+result.style.display="none";
+downloadBtn.style.display="none";
+convertBtn.disabled=true;
+
+if(jpgUrl){
+URL.revokeObjectURL(jpgUrl);
+jpgUrl=null;
+}
+
+const file=fileInput.files[0];
+if(!file)return;
+
+if(file.type!=="image/png"){
+alert("Please select a PNG image.");
+fileInput.value="";
+return;
+}
+
+originalName=file.name.replace(/\.[^/.]+$/,"");
+
+const image=document.createElement("img");
+image.src=URL.createObjectURL(file);
+image.onload=()=>{
+preview.innerHTML="<strong>Original PNG Preview</strong>";
+preview.appendChild(image);
+convertBtn.disabled=false;
+};
+});
+
+convertBtn.addEventListener("click",()=>{
+const file=fileInput.files[0];
+if(!file)return;
+
+const image=new Image();
+image.onload=()=>{
+const canvas=document.createElement("canvas");
+canvas.width=image.naturalWidth;
+canvas.height=image.naturalHeight;
+
+const ctx=canvas.getContext("2d");
+ctx.fillStyle="#ffffff";
+ctx.fillRect(0,0,canvas.width,canvas.height);
+ctx.drawImage(image,0,0);
+
+canvas.toBlob(blob=>{
+if(!blob){
+alert("Conversion failed. Try another image.");
+return;
+}
+
+if(jpgUrl)URL.revokeObjectURL(jpgUrl);
+jpgUrl=URL.createObjectURL(blob);
+
+result.innerHTML=
+"<strong>Conversion Successful!</strong><br>"+
+"Original size: "+(file.size/1024).toFixed(2)+" KB<br>"+
+"JPG size: "+(blob.size/1024).toFixed(2)+" KB<br>"+
+"Dimensions: "+canvas.width+" × "+canvas.height+" px";
+
+result.style.display="block";
+downloadBtn.style.display="block";
+}, "image/jpeg",Number(document.getElementById("quality").value));
+};
+
+image.onerror=()=>alert("Image could not be loaded.");
+image.src=URL.createObjectURL(file);
+});
+
+downloadBtn.addEventListener("click",()=>{
+if(!jpgUrl)return;
+const a=document.createElement("a");
+a.href=jpgUrl;
+a.download=originalName+".jpg";
+a.click();
+});
+</script>
+</body>
+</html>
