@@ -1,0 +1,310 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Image Resizer - Life Assistant 360</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#f3f5fa;color:#222;padding:18px}
+.container{max-width:800px;margin:20px auto;background:white;padding:24px;border-radius:15px;box-shadow:0 4px 20px #0001}
+h1{text-align:center;color:#315bea;margin-bottom:8px}
+.subtitle{text-align:center;color:#666;margin-bottom:25px}
+.upload{border:2px dashed #315bea;padding:25px;text-align:center;border-radius:12px;background:#f7f9ff}
+input,select,button{width:100%;padding:12px;border:1px solid #ccc;border-radius:8px;font-size:15px;margin-top:8px}
+button{background:#315bea;color:white;border:0;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.5}
+.section{margin-top:18px}
+label{font-weight:bold;display:block;margin-bottom:5px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.preview{margin-top:20px;text-align:center;background:#f5f6fa;padding:15px;border-radius:10px}
+.preview img{max-width:100%;max-height:350px;object-fit:contain;margin-top:12px}
+.result{margin-top:18px;padding:15px;background:#eef5ff;border-radius:10px;line-height:1.8}
+.download{display:block;text-align:center;background:#159447;color:white;padding:13px;border-radius:8px;text-decoration:none;margin-top:15px;font-weight:bold}
+.info{margin-top:28px;line-height:1.7}
+.info h2{color:#315bea;margin:15px 0 8px}
+.info li{margin-left:20px}
+#status{margin-top:12px;text-align:center;color:#315bea;font-weight:bold}
+@media(max-width:550px){.container{padding:16px}.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<div class="container">
+<h1>Image Resizer</h1>
+<p class="subtitle">Resize your images to any size online for free</p>
+
+<div class="upload">
+<h3>Select Image</h3>
+<p style="color:#666;margin:8px">JPG, JPEG, PNG and WEBP supported</p>
+<input type="file" id="file" accept="image/jpeg,image/png,image/webp">
+</div>
+
+<div class="preview">
+<b>Image Preview</b>
+<img id="preview" alt="Image preview" style="display:none">
+<p id="dimensions" style="margin-top:10px;color:#555"></p>
+</div>
+
+<div class="section">
+<label>Measurement Unit</label>
+<select id="unit">
+<option value="px">Pixels (px)</option>
+<option value="cm">Centimeters (cm)</option>
+<option value="in">Inches (in)</option>
+</select>
+</div>
+
+<div class="grid">
+<div class="section">
+<label>Width</label>
+<input type="number" id="width" min="1" placeholder="Enter width">
+</div>
+<div class="section">
+<label>Height</label>
+<input type="number" id="height" min="1" placeholder="Enter height">
+</div>
+</div>
+
+<div class="section">
+<label>DPI / Resolution</label>
+<select id="dpi">
+<option value="72">72 DPI - Screen</option>
+<option value="96" selected>96 DPI - Standard</option>
+<option value="150">150 DPI</option>
+<option value="300">300 DPI - Print</option>
+</select>
+</div>
+
+<div class="section">
+<label>
+<input type="checkbox" id="lock" checked style="width:auto;margin-right:7px">
+Lock Aspect Ratio
+</label>
+</div>
+
+<div class="section">
+<label>Output Format</label>
+<select id="format">
+<option value="image/jpeg">JPG / JPEG</option>
+<option value="image/png">PNG</option>
+<option value="image/webp">WEBP</option>
+</select>
+</div>
+
+<div class="section">
+<label>Image Quality: <span id="qualityValue">90%</span></label>
+<input type="range" id="quality" min="10" max="100" value="90">
+</div>
+
+<button id="resize">Resize Image</button>
+<p id="status"></p>
+
+<div class="result" id="result" style="display:none">
+<h3>Resized Image Details</h3>
+<p id="newDimensions"></p>
+<p id="newSize"></p>
+<a id="download" class="download" download="resized-image.jpg">Download Resized Image</a>
+</div>
+
+<div class="info">
+<h2>About Image Resizer</h2>
+<p>Image Resizer allows you to change image dimensions according to your requirements. You can resize images for websites, social media, documents and printing.</p>
+
+<h2>Supported Input Formats</h2>
+<ul>
+<li>JPG / JPEG</li>
+<li>PNG</li>
+<li>WEBP</li>
+</ul>
+
+<h2>Measurement Options</h2>
+<ul>
+<li>Pixels (px)</li>
+<li>Centimeters (cm)</li>
+<li>Inches (in)</li>
+</ul>
+
+<h2>Available Features</h2>
+<ul>
+<li>Custom width and height.</li>
+<li>Aspect ratio lock.</li>
+<li>72, 96, 150 and 300 DPI settings.</li>
+<li>JPG, PNG and WEBP output.</li>
+<li>Image preview and download.</li>
+</ul>
+
+<h2>Important Information</h2>
+<ul>
+<li>CM and Inches are converted into pixels using the selected DPI.</li>
+<li>Changing dimensions can reduce image sharpness.</li>
+<li>JPG does not support transparency; transparent areas become white.</li>
+<li>DPI setting controls the pixel conversion for physical measurements. It does not guarantee printer metadata.</li>
+</ul>
+
+<h2>Privacy</h2>
+<p>Images are processed in your browser and are not uploaded to our server by this tool.</p>
+</div>
+</div>
+
+<script>
+const fileInput=document.getElementById("file");
+const widthInput=document.getElementById("width");
+const heightInput=document.getElementById("height");
+const unitInput=document.getElementById("unit");
+const lockInput=document.getElementById("lock");
+const dpiInput=document.getElementById("dpi");
+const qualityInput=document.getElementById("quality");
+
+let image=null;
+let originalRatio=1;
+let originalURL=null;
+let resizedURL=null;
+
+function toPixels(value){
+ const dpi=Number(dpiInput.value);
+ if(unitInput.value==="cm")return value*dpi/2.54;
+ if(unitInput.value==="in")return value*dpi;
+ return value;
+}
+function fromPixels(value){
+ const dpi=Number(dpiInput.value);
+ if(unitInput.value==="cm")return value*2.54/dpi;
+ if(unitInput.value==="in")return value/dpi;
+ return value;
+}
+function displayNumber(value){
+ return Number(value.toFixed(2));
+}
+
+fileInput.addEventListener("change",()=>{
+ const file=fileInput.files[0];
+ if(!file)return;
+
+ if(!["image/jpeg","image/png","image/webp"].includes(file.type)){
+  alert("Select JPG, PNG or WEBP image.");
+  fileInput.value="";
+  return;
+ }
+
+ if(originalURL)URL.revokeObjectURL(originalURL);
+ if(resizedURL)URL.revokeObjectURL(resizedURL);
+
+ originalURL=URL.createObjectURL(file);
+ image=new Image();
+
+ image.onload=()=>{
+  originalRatio=image.naturalWidth/image.naturalHeight;
+  widthInput.value=displayNumber(fromPixels(image.naturalWidth));
+  heightInput.value=displayNumber(fromPixels(image.naturalHeight));
+
+  const preview=document.getElementById("preview");
+  preview.src=originalURL;
+  preview.style.display="block";
+
+  document.getElementById("dimensions").textContent=
+   "Original: "+image.naturalWidth+" × "+image.naturalHeight+" px";
+
+  document.getElementById("result").style.display="none";
+  document.getElementById("status").textContent="Image loaded successfully.";
+ };
+ image.onerror=()=>document.getElementById("status").textContent="Could not load image.";
+ image.src=originalURL;
+});
+
+widthInput.addEventListener("input",()=>{
+ if(image&&lockInput.checked&&widthInput.value){
+  heightInput.value=displayNumber(Number(widthInput.value)/originalRatio);
+ }
+});
+
+heightInput.addEventListener("input",()=>{
+ if(image&&lockInput.checked&&heightInput.value){
+  widthInput.value=displayNumber(Number(heightInput.value)*originalRatio);
+ }
+});
+
+unitInput.addEventListener("change",()=>{
+ if(!image)return;
+ widthInput.value=displayNumber(fromPixels(image.naturalWidth));
+ heightInput.value=displayNumber(fromPixels(image.naturalHeight));
+});
+
+dpiInput.addEventListener("change",()=>{
+ if(!image)return;
+ widthInput.value=displayNumber(fromPixels(image.naturalWidth));
+ heightInput.value=displayNumber(fromPixels(image.naturalHeight));
+});
+
+qualityInput.addEventListener("input",()=>{
+ document.getElementById("qualityValue").textContent=qualityInput.value+"%";
+});
+
+document.getElementById("resize").addEventListener("click",()=>{
+ if(!image){
+  alert("Please select an image first.");
+  return;
+ }
+
+ const w=Number(widthInput.value);
+ const h=Number(heightInput.value);
+ const pixelWidth=Math.round(toPixels(w));
+ const pixelHeight=Math.round(toPixels(h));
+
+ if(!Number.isFinite(pixelWidth)||!Number.isFinite(pixelHeight)||
+ pixelWidth<1||pixelHeight<1){
+  alert("Enter valid width and height.");
+  return;
+ }
+
+ if(pixelWidth>12000||pixelHeight>12000||
+ pixelWidth*pixelHeight>40000000){
+  alert("Dimensions are too large. Use smaller dimensions.");
+  return;
+ }
+
+ const canvas=document.createElement("canvas");
+ canvas.width=pixelWidth;
+ canvas.height=pixelHeight;
+
+ const ctx=canvas.getContext("2d");
+ const format=document.getElementById("format").value;
+ const quality=Number(qualityInput.value)/100;
+
+ if(format==="image/jpeg"){
+  ctx.fillStyle="#ffffff";
+  ctx.fillRect(0,0,pixelWidth,pixelHeight);
+ }
+
+ ctx.drawImage(image,0,0,pixelWidth,pixelHeight);
+
+ canvas.toBlob(blob=>{
+  if(!blob){
+   document.getElementById("status").textContent="Resize failed.";
+   return;
+  }
+
+  if(resizedURL)URL.revokeObjectURL(resizedURL);
+  resizedURL=URL.createObjectURL(blob);
+
+  const extension=format==="image/jpeg"?"jpg":
+   format==="image/png"?"png":"webp";
+
+  const link=document.getElementById("download");
+  link.href=resizedURL;
+  link.download="resized-image."+extension;
+
+  document.getElementById("newDimensions").textContent=
+   "New Dimensions: "+pixelWidth+" × "+pixelHeight+" px";
+
+  document.getElementById("newSize").textContent=
+   "File Size: "+(blob.size/1024).toFixed(2)+" KB";
+
+  document.getElementById("result").style.display="block";
+  document.getElementById("status").textContent="Image resized successfully.";
+ },format,quality);
+});
+</script>
+</body>
+</html>
