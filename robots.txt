@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://rihanmalik0026-alt.github.io/life-assistant-360/sitemap.xml
