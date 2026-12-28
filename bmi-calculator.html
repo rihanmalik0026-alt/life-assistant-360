@@ -3,47 +3,27 @@
 <html lang="hi">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>BMI Calculator - Live Assistant 360</title>
 <style>
 *{box-sizing:border-box}
-body{
- margin:0;padding:18px;
- font-family:Arial,sans-serif;
- background:#f3f6fb;color:#202938
-}
-.container{
- max-width:560px;margin:20px auto;
- background:white;padding:22px;
- border-radius:18px;
- box-shadow:0 5px 25px rgba(0,0,0,.08)
-}
-h1{text-align:center;margin:5px 0;color:#1769e0}
+body{margin:0;padding:18px;font-family:Arial,sans-serif;background:#f3f6fb;color:#202938}
+.container{max-width:560px;margin:20px auto;background:white;padding:22px;border-radius:18px;box-shadow:0 5px 25px #00000012}
+h1{text-align:center;color:#1769e0;margin:5px}
 .subtitle{text-align:center;color:#687386;font-size:14px;margin-bottom:22px}
 label{display:block;font-weight:600;margin:15px 0 7px}
-input,select{
- width:100%;padding:13px;
- border:1px solid #d5dce7;border-radius:9px;
- font-size:16px;background:white;color:#222
-}
+input,select{width:100%;padding:13px;border:1px solid #d5dce7;border-radius:9px;font-size:16px;background:white;color:#222}
 .row{display:flex;gap:10px}
 .row>div{flex:1;min-width:0}
-button{
- width:100%;padding:14px;border:0;border-radius:10px;
- background:#1769e0;color:white;font-size:17px;
- font-weight:bold;margin-top:22px;cursor:pointer
-}
+button{width:100%;padding:14px;border:0;border-radius:10px;background:#1769e0;color:white;font-size:17px;font-weight:bold;margin-top:22px;cursor:pointer}
 button:hover{background:#0e55bd}
-.result{
- display:none;margin-top:22px;padding:18px;
- background:#f0f6ff;border-radius:13px;text-align:center
-}
-.bmi-number{font-size:42px;font-weight:bold;color:#1769e0}
-.status{font-size:20px;font-weight:bold;margin:8px}
-.details{
- text-align:left;margin-top:15px;
- background:white;padding:13px;border-radius:10px;line-height:1.8
-}
+.result{display:none;margin-top:22px;padding:18px;background:#f0f6ff;border-radius:13px;text-align:center}
+.bmi-number{font-size:44px;font-weight:bold;color:#1769e0}
+.category-box{margin-top:15px;padding:15px;background:white;border-radius:12px;border:2px solid #d5dce7}
+.category-title{font-size:14px;color:#687386;margin-bottom:8px}
+.category-name{font-size:23px;font-weight:bold}
+.category-detail{font-size:14px;margin-top:7px}
+.details{text-align:left;margin-top:15px;background:white;padding:13px;border-radius:10px;line-height:1.9}
 .note{font-size:13px;color:#687386;line-height:1.6;margin-top:16px}
 .error{color:#d52222;font-size:14px;margin-top:12px}
 .hidden{display:none}
@@ -58,7 +38,6 @@ button:hover{background:#0e55bd}
 
 <label>Date of Birth (जन्मतिथि)</label>
 <input type="date" id="dob">
-
 <div id="ageDisplay" style="margin-top:8px;color:#1769e0;font-weight:bold">
 आपकी उम्र अपने आप दिखाई देगी।
 </div>
@@ -107,10 +86,16 @@ button:hover{background:#0e55bd}
 <div id="error" class="error"></div>
 
 <div class="result" id="result">
-<div style="font-weight:bold">आपका BMI</div>
+<div style="font-weight:bold">आपका BMI Score</div>
 <div class="bmi-number" id="bmiValue">0</div>
-<div class="status" id="category"></div>
-<div id="ageResult"></div>
+
+<div class="category-box" id="categoryBox">
+<div class="category-title">आपकी BMI श्रेणी (Your BMI Category)</div>
+<div class="category-name" id="categoryName"></div>
+<div class="category-detail" id="categoryDetail"></div>
+</div>
+
+<div id="ageResult" style="margin-top:12px"></div>
 
 <div class="details">
 <div><b>आपकी उम्र:</b> <span id="ageText"></span></div>
@@ -119,11 +104,12 @@ button:hover{background:#0e55bd}
 <div><b>स्वस्थ वजन की अनुमानित रेंज:</b> <span id="healthyRange"></span></div>
 <div><b>तारीख:</b> <span id="dateText"></span></div>
 </div>
+
 <div class="note" id="medicalNote"></div>
 </div>
 
 <div class="note">
-BMI शरीर के वजन और लंबाई के आधार पर निकाला गया एक सामान्य स्क्रीनिंग माप है। यह शरीर की चर्बी का सीधा माप या बीमारी का निदान नहीं है।
+BMI शरीर के वजन और लंबाई के आधार पर निकाला गया सामान्य स्क्रीनिंग माप है। यह शरीर की चर्बी का सीधा माप या बीमारी का निदान नहीं है।
 </div>
 <div class="footer">Live Assistant 360</div>
 </div>
@@ -132,59 +118,49 @@ BMI शरीर के वजन और लंबाई के आधार प
 const dobInput=document.getElementById("dob");
 dobInput.max=new Date().toLocaleDateString("en-CA");
 
-let calculatedAge=null;
-
 function getAge(dateString){
  const birth=new Date(dateString+"T00:00:00");
  const today=new Date();
- if(isNaN(birth.getTime()) || birth>today) return null;
-
+ if(isNaN(birth.getTime())||birth>today)return null;
  let years=today.getFullYear()-birth.getFullYear();
  let months=today.getMonth()-birth.getMonth();
  let days=today.getDate()-birth.getDate();
-
  if(days<0){
   months--;
-  const previousMonth=new Date(today.getFullYear(),today.getMonth(),0);
-  days+=previousMonth.getDate();
+  days+=new Date(today.getFullYear(),today.getMonth(),0).getDate();
  }
- if(months<0){
-  years--;
-  months+=12;
- }
+ if(months<0){years--;months+=12}
  return {years,months,days};
 }
-
 function ageString(a){
  return a.years+" साल, "+a.months+" महीने, "+a.days+" दिन";
 }
-
 dobInput.addEventListener("change",function(){
- calculatedAge=getAge(this.value);
- const display=document.getElementById("ageDisplay");
- if(!this.value){
-  display.textContent="आपकी उम्र अपने आप दिखाई देगी।";
- }else if(!calculatedAge){
-  display.textContent="सही जन्मतिथि चुनें।";
- }else{
-  display.textContent="आपकी उम्र: "+ageString(calculatedAge);
- }
+ const age=getAge(this.value);
+ document.getElementById("ageDisplay").textContent=
+ age?"आपकी उम्र: "+ageString(age):"सही जन्मतिथि चुनें।";
 });
 
 function changeHeight(){
  const unit=document.getElementById("heightUnit").value;
  const single=document.getElementById("heightSingle");
  const feet=document.getElementById("heightFeet");
- const label=document.getElementById("heightLabel");
-
  if(unit==="ft"){
   single.classList.add("hidden");
   feet.classList.remove("hidden");
  }else{
   single.classList.remove("hidden");
   feet.classList.add("hidden");
-  label.textContent=unit==="cm"?"Height (CM)":"Height (Meter)";
+  document.getElementById("heightLabel").textContent=
+  unit==="cm"?"Height (CM)":"Height (Meter)";
  }
+}
+
+function showCategory(name,detail,color){
+ document.getElementById("categoryName").textContent=name;
+ document.getElementById("categoryDetail").textContent=detail;
+ document.getElementById("categoryName").style.color=color;
+ document.getElementById("categoryBox").style.borderColor=color;
 }
 
 function calculateBMI(){
@@ -199,39 +175,35 @@ function calculateBMI(){
  const weightUnit=document.getElementById("weightUnit").value;
  const weightInput=parseFloat(document.getElementById("weight").value);
 
- if(!dob){error.textContent="कृपया अपनी जन्मतिथि भरें।";return}
+ if(!dob){error.textContent="कृपया जन्मतिथि भरें।";return}
  const age=getAge(dob);
- if(!age){error.textContent="कृपया सही जन्मतिथि चुनें।";return}
+ if(!age){error.textContent="सही जन्मतिथि चुनें।";return}
  if(!gender){error.textContent="कृपया Gender चुनें।";return}
- if(!weightInput || weightInput<=0){error.textContent="सही वजन डालें।";return}
+ if(!weightInput||weightInput<=0){error.textContent="सही वजन डालें।";return}
 
  let height;
  if(unit==="ft"){
-  const ft=document.getElementById("feet").value;
-  const inch=document.getElementById("inches").value;
-  if(ft==="" && inch===""){error.textContent="कृपया लंबाई भरें।";return}
-  const f=ft===""?0:parseFloat(ft);
-  const i=inch===""?0:parseFloat(inch);
-  if(!Number.isFinite(f)||!Number.isFinite(i)||f<0||i<0||i>=12||f+i===0){
-   error.textContent="Feet और Inches सही भरें। Inches 12 से कम होने चाहिए।";return
+  const ftValue=document.getElementById("feet").value;
+  const inchValue=document.getElementById("inches").value;
+  if(ftValue===""&&inchValue===""){error.textContent="लंबाई भरें।";return}
+  const ft=ftValue===""?0:parseFloat(ftValue);
+  const inch=inchValue===""?0:parseFloat(inchValue);
+  if(!Number.isFinite(ft)||!Number.isFinite(inch)||ft<0||inch<0||inch>=12||ft+inch===0){
+   error.textContent="Feet और Inches सही भरें।";return;
   }
-  height=(f*12+i)*0.0254;
+  height=(ft*12+inch)*0.0254;
  }else{
   const h=parseFloat(document.getElementById("heightValue").value);
-  if(!h||h<=0){error.textContent="कृपया सही लंबाई भरें।";return}
+  if(!h||h<=0){error.textContent="सही लंबाई भरें।";return}
   height=unit==="cm"?h/100:h;
  }
 
- if(height<0.3||height>2.7){
-  error.textContent="लंबाई की वैल्यू जाँचें।";return
- }
+ if(height<0.3||height>2.7){error.textContent="लंबाई की वैल्यू जाँचें।";return}
 
  let weight=weightInput;
  if(weightUnit==="g")weight=weightInput/1000;
  if(weightUnit==="lb")weight=weightInput*0.45359237;
- if(weight<1||weight>500){
-  error.textContent="वजन की वैल्यू जाँचें।";return
- }
+ if(weight<1||weight>500){error.textContent="वजन की वैल्यू जाँचें।";return}
 
  const bmi=weight/(height*height);
  document.getElementById("bmiValue").textContent=bmi.toFixed(2);
@@ -240,37 +212,36 @@ function calculateBMI(){
  document.getElementById("heightText").textContent=(height*100).toFixed(1)+" CM";
  document.getElementById("dateText").textContent=new Date().toLocaleDateString("en-IN");
 
- const lower=18.5*height*height;
- const upper=24.9*height*height;
- document.getElementById("healthyRange").textContent=lower.toFixed(1)+" - "+upper.toFixed(1)+" KG";
+ const healthyLow=18.5*height*height;
+ const healthyHigh=24.9*height*height;
+ document.getElementById("healthyRange").textContent=
+ healthyLow.toFixed(1)+" - "+healthyHigh.toFixed(1)+" KG";
 
- const category=document.getElementById("category");
  const ageResult=document.getElementById("ageResult");
  const note=document.getElementById("medicalNote");
 
  if(age.years<2){
-  category.textContent="उम्र 2 साल से कम";
-  category.style.color="#d97706";
-  ageResult.textContent="इस उम्र के लिए अलग growth assessment जरूरी है।";
+  showCategory("लागू नहीं","2 साल से कम उम्र में अलग विकास मूल्यांकन जरूरी है।","#d97706");
+  ageResult.textContent="इस उम्र के लिए BMI श्रेणी उपलब्ध नहीं।";
   document.getElementById("healthyRange").textContent="लागू नहीं";
-  note.textContent="छोटे बच्चों के लिए BMI की व्याख्या उम्र और विकास के अनुसार चिकित्सक द्वारा की जानी चाहिए।";
+  note.textContent="छोटे बच्चों का विकास और वजन चिकित्सक द्वारा growth chart के अनुसार जाँचना चाहिए।";
  }else if(age.years<20){
-  category.textContent="BMI Score: "+bmi.toFixed(2);
-  category.style.color="#d97706";
-  ageResult.textContent="बच्चों और किशोरों के लिए BMI percentile जरूरी है।";
+  showCategory("BMI Score: "+bmi.toFixed(2),"सही श्रेणी के लिए BMI Percentile जरूरी है।","#d97706");
+  ageResult.textContent="बच्चों और किशोरों के लिए उम्र और लिंग के अनुसार अलग BMI मूल्यांकन होता है।";
   document.getElementById("healthyRange").textContent="Adult range लागू नहीं";
-  note.textContent="20 साल से कम उम्र में BMI की सही श्रेणी जानने के लिए उम्र और लिंग के अनुसार growth chart percentile चाहिए। यह कैलकुलेटर अभी percentile नहीं निकालता।";
+  note.textContent="यह कैलकुलेटर अभी बच्चों और किशोरों का BMI percentile नहीं निकालता।";
  }else{
-  let text="",color="";
-  if(bmi<18.5){text="Underweight (कम वजन)";color="#d97706"}
-  else if(bmi<25){text="Normal (सामान्य वजन)";color="#159447"}
-  else if(bmi<30){text="Overweight (अधिक वजन)";color="#e08a00"}
-  else{text="Obesity (मोटापा श्रेणी)";color="#d52222"}
-
-  category.textContent=text;
-  category.style.color=color;
-  ageResult.textContent="Adult BMI Categories";
-  note.textContent="यह सामान्य वयस्क BMI वर्गीकरण है। BMI मांसपेशियों और शरीर में चर्बी के वितरण को अलग-अलग नहीं बताता। व्यक्तिगत स्वास्थ्य का आकलन केवल BMI से नहीं किया जा सकता।";
+  ageResult.textContent="वयस्कों के लिए BMI श्रेणी";
+  if(bmi<18.5){
+   showCategory("UNDERWEIGHT","कम वजन","#d97706");
+  }else if(bmi<25){
+   showCategory("NORMAL","सामान्य वजन","#159447");
+  }else if(bmi<30){
+   showCategory("OVERWEIGHT","अधिक वजन","#e08a00");
+  }else{
+   showCategory("OBESE","मोटापे की श्रेणी","#d52222");
+  }
+  note.textContent="यह सामान्य वयस्क BMI वर्गीकरण है। BMI मांसपेशियों और शरीर की चर्बी को अलग-अलग नहीं बताता। स्वास्थ्य का पूरा आकलन केवल BMI से नहीं किया जा सकता।";
  }
 
  result.style.display="block";
