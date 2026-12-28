@@ -1,0 +1,99 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Age Calculator</title>
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;padding:20px;min-height:100vh;
+  font-family:Arial,sans-serif;
+  background:linear-gradient(135deg,#dbeafe,#eff6ff);
+  display:flex;justify-content:center;align-items:center;
+}
+.container{
+  background:white;width:100%;max-width:430px;
+  padding:28px;border-radius:18px;
+  box-shadow:0 8px 25px rgba(0,0,0,.12);
+}
+h1{text-align:center;color:#1d4ed8;margin-top:0}
+p{text-align:center;color:#555}
+label{display:block;margin:22px 0 8px;font-weight:bold}
+input{
+  width:100%;padding:13px;border:1px solid #ccc;
+  border-radius:9px;font-size:16px
+}
+button{
+  width:100%;padding:14px;margin-top:20px;
+  border:none;border-radius:9px;background:#2563eb;
+  color:white;font-size:17px;font-weight:bold;cursor:pointer
+}
+button:hover{background:#1d4ed8}
+.result{
+  display:none;margin-top:22px;padding:18px;
+  background:#eff6ff;border-radius:12px;text-align:center
+}
+.result h2{color:#1d4ed8;margin:5px 0}
+.age{display:flex;justify-content:space-around;gap:8px;margin-top:15px}
+.age div{
+  background:white;padding:12px 5px;border-radius:9px;
+  flex:1;color:#1d4ed8;font-size:22px;font-weight:bold
+}
+.age span{display:block;font-size:12px;color:#555;margin-top:5px}
+.error{color:#dc2626;text-align:center;margin-top:15px}
+.home{display:block;text-align:center;margin-top:20px;color:#2563eb;text-decoration:none}
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>🎂 Age Calculator</h1>
+  <p>Calculate your exact age in years, months and days.</p>
+  <label for="birthDate">Enter Your Date of Birth</label>
+  <input type="date" id="birthDate">
+  <button onclick="calculateAge()">Calculate Age</button>
+  <div class="error" id="error"></div>
+  <div class="result" id="result">
+    <h2>Your Age</h2>
+    <div class="age">
+      <div><span>Years</span><strong id="years">0</strong></div>
+      <div><span>Months</span><strong id="months">0</strong></div>
+      <div><span>Days</span><strong id="days">0</strong></div>
+    </div>
+  </div>
+  <a class="home" href="index.html">← Back to Home</a>
+</div>
+<script>
+function calculateAge(){
+  const input=document.getElementById("birthDate").value;
+  const error=document.getElementById("error");
+  const result=document.getElementById("result");
+  error.textContent="";
+  result.style.display="none";
+  if(!input){error.textContent="Please enter your date of birth.";return;}
+  const [year,month,day]=input.split("-").map(Number);
+  const birth=new Date(year,month-1,day);
+  const today=new Date();
+  today.setHours(0,0,0,0);
+  if(birth.getFullYear()!==year||birth.getMonth()!==month-1||birth.getDate()!==day){
+    error.textContent="Please enter a valid date.";return;
+  }
+  if(birth>today){error.textContent="Date of birth cannot be in the future.";return;}
+  let years=today.getFullYear()-year;
+  let months=today.getMonth()-(month-1);
+  let days=today.getDate()-day;
+  if(days<0){
+    months--;
+    const previousMonthDays=new Date(today.getFullYear(),today.getMonth(),0).getDate();
+    days+=previousMonthDays;
+  }
+  if(months<0){years--;months+=12;}
+  document.getElementById("years").textContent=years;
+  document.getElementById("months").textContent=months;
+  document.getElementById("days").textContent=days;
+  result.style.display="block";
+}
+</script>
+</body>
+</html>
