@@ -1,0 +1,248 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PDF to JPG Converter - Life Assistant 360</title>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial;background:#f3f5fa;color:#222;padding:18px}
+.container{max-width:800px;margin:20px auto;background:white;padding:24px;border-radius:15px;box-shadow:0 4px 20px #0001}
+h1{text-align:center;color:#315bea;margin-bottom:8px}
+.subtitle{text-align:center;color:#666;margin-bottom:25px}
+.upload{border:2px dashed #315bea;padding:25px;text-align:center;border-radius:12px;background:#f7f9ff}
+input,select,button{width:100%;padding:12px;border:1px solid #ccc;border-radius:8px;font-size:15px;margin-top:10px}
+button{border:0;background:#315bea;color:white;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.5}
+.section{margin-top:18px}
+label{font-weight:bold;display:block;margin-bottom:5px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+#status{margin-top:15px;text-align:center;color:#315bea;font-weight:bold}
+.pages{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:15px;margin-top:20px}
+.page{background:#f5f6fa;padding:12px;border-radius:10px;text-align:center}
+.page img{width:100%;height:220px;object-fit:contain;background:white;margin:10px 0}
+.page a{display:block;background:#159447;color:white;text-decoration:none;padding:10px;border-radius:7px}
+.download{display:block;text-align:center;background:#159447;color:white;text-decoration:none;padding:14px;border-radius:8px;margin-top:18px;font-weight:bold}
+.info{margin-top:28px;line-height:1.7}
+.info h2{color:#315bea;margin:15px 0 8px}
+.info li{margin-left:20px}
+@media(max-width:550px){.container{padding:16px}.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<div class="container">
+<h1>PDF to JPG Converter</h1>
+<p class="subtitle">Convert PDF pages into JPG images online for free</p>
+
+<div class="upload">
+<h3>Select PDF File</h3>
+<p style="color:#666;margin:8px">Upload a PDF to convert its pages into JPG images</p>
+<input type="file" id="file" accept="application/pdf,.pdf">
+</div>
+
+<div class="grid">
+<div class="section">
+<label>Image Quality</label>
+<select id="quality">
+<option value="0.6">Low</option>
+<option value="0.8" selected>Medium</option>
+<option value="0.95">High</option>
+</select>
+</div>
+
+<div class="section">
+<label>Resolution</label>
+<select id="scale">
+<option value="1">Standard</option>
+<option value="1.5" selected>High</option>
+<option value="2">Very High</option>
+<option value="3">Extra High</option>
+</select>
+</div>
+</div>
+
+<div class="section">
+<label>Page Selection</label>
+<input type="text" id="pages" placeholder="Example: 1-5, 8 (leave blank for all)">
+</div>
+
+<button id="convert">Convert PDF to JPG</button>
+<p id="status"></p>
+
+<div id="output" class="pages"></div>
+<a id="zipDownload" class="download" style="display:none">Download All JPG Images (ZIP)</a>
+
+<div class="info">
+<h2>About PDF to JPG Converter</h2>
+<p>This tool converts PDF document pages into JPG images directly in your browser.</p>
+
+<h2>Available Features</h2>
+<ul>
+<li>Convert all PDF pages into JPG images.</li>
+<li>Convert selected pages.</li>
+<li>Choose image quality.</li>
+<li>Choose image resolution.</li>
+<li>Preview converted pages.</li>
+<li>Download individual JPG images.</li>
+<li>Download all converted pages in a ZIP file.</li>
+</ul>
+
+<h2>How to Use</h2>
+<ol style="margin-left:20px">
+<li>Select your PDF file.</li>
+<li>Choose quality and resolution.</li>
+<li>Enter page numbers or leave blank for all pages.</li>
+<li>Click Convert PDF to JPG.</li>
+<li>Download individual images or all images together.</li>
+</ol>
+
+<h2>Important Information</h2>
+<ul>
+<li>Only PDF files are supported.</li>
+<li>Each PDF page becomes a separate JPG image.</li>
+<li>JPG images do not support transparency.</li>
+<li>High resolution creates larger image files.</li>
+<li>Very large PDFs may require more device memory.</li>
+</ul>
+
+<h2>Privacy</h2>
+<p>Conversion takes place in your browser. Your PDF is not uploaded to our server by this tool.</p>
+</div>
+</div>
+
+<script>
+pdfjsLib.GlobalWorkerOptions.workerSrc=
+"https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+
+let selectedFile=null;
+let zipBlobUrl=null;
+
+document.getElementById("file").addEventListener("change",e=>{
+ selectedFile=e.target.files[0]||null;
+ document.getElementById("output").innerHTML="";
+ document.getElementById("zipDownload").style.display="none";
+ document.getElementById("status").textContent=
+ selectedFile?"Selected: "+selectedFile.name:"";
+});
+
+function parsePages(value,total){
+ if(!value.trim())return Array.from({length:total},(_,i)=>i+1);
+
+ const set=new Set();
+ for(const part of value.split(",")){
+  const p=part.trim();
+  if(/^\d+$/.test(p)){
+   set.add(Number(p));
+  }else{
+   const match=p.match(/^(\d+)\s*-\s*(\d+)$/);
+   if(!match)throw new Error("Invalid page range: "+p);
+   const start=Number(match[1]),end=Number(match[2]);
+   if(start>end)throw new Error("Invalid page range: "+p);
+   for(let i=start;i<=end;i++)set.add(i);
+  }
+ }
+ const pages=[...set].sort((a,b)=>a-b);
+ if(!pages.length||pages.some(p=>p<1||p>total))
+  throw new Error("Page number out of range.");
+ return pages;
+}
+
+document.getElementById("convert").addEventListener("click",async()=>{
+ if(!selectedFile){
+  alert("Please select a PDF file first.");
+  return;
+ }
+
+ const button=document.getElementById("convert");
+ const status=document.getElementById("status");
+ const output=document.getElementById("output");
+ const zipLink=document.getElementById("zipDownload");
+
+ button.disabled=true;
+ button.textContent="Converting...";
+ output.innerHTML="";
+ zipLink.style.display="none";
+
+ if(zipBlobUrl){
+  URL.revokeObjectURL(zipBlobUrl);
+  zipBlobUrl=null;
+ }
+
+ try{
+  const bytes=await selectedFile.arrayBuffer();
+  const pdf=await pdfjsLib.getDocument({data:new Uint8Array(bytes)}).promise;
+  const pages=parsePages(document.getElementById("pages").value,pdf.numPages);
+  const quality=Number(document.getElementById("quality").value);
+  const scale=Number(document.getElementById("scale").value);
+  const zip=new JSZip();
+
+  for(let i=0;i<pages.length;i++){
+   const pageNumber=pages[i];
+   status.textContent="Converting page "+pageNumber+" ("+(i+1)+"/"+pages.length+")...";
+
+   const page=await pdf.getPage(pageNumber);
+   const viewport=page.getViewport({scale});
+   const canvas=document.createElement("canvas");
+   canvas.width=Math.ceil(viewport.width);
+   canvas.height=Math.ceil(viewport.height);
+
+   const ctx=canvas.getContext("2d");
+   await page.render({canvasContext:ctx,viewport}).promise;
+
+   const blob=await new Promise(resolve=>
+    canvas.toBlob(resolve,"image/jpeg",quality)
+   );
+
+   if(!blob)throw new Error("Could not convert page "+pageNumber);
+
+   const filename="page-"+pageNumber+".jpg";
+   zip.file(filename,blob);
+
+   const url=URL.createObjectURL(blob);
+   const card=document.createElement("div");
+   card.className="page";
+
+   const heading=document.createElement("b");
+   heading.textContent="Page "+pageNumber;
+
+   const img=document.createElement("img");
+   img.src=url;
+   img.alt="Converted page "+pageNumber;
+
+   const link=document.createElement("a");
+   link.href=url;
+   link.download=filename;
+   link.textContent="Download JPG";
+
+   card.append(heading,img,link);
+   output.appendChild(card);
+
+   canvas.width=0;
+   canvas.height=0;
+  }
+
+  const zipBlob=await zip.generateAsync({type:"blob"});
+  zipBlobUrl=URL.createObjectURL(zipBlob);
+  zipLink.href=zipBlobUrl;
+  zipLink.download="converted-jpg-images.zip";
+  zipLink.style.display="block";
+
+  status.textContent="Successfully converted "+pages.length+" page(s).";
+
+ }catch(error){
+  console.error(error);
+  status.textContent="Error: "+error.message;
+ }finally{
+  button.disabled=false;
+  button.textContent="Convert PDF to JPG";
+ }
+});
+</script>
+</body>
+</html>
