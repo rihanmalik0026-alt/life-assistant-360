@@ -66,14 +66,19 @@ main h2{
 
 .grid{
   display:grid;
-  grid-template-columns:repeat(6,minmax(0,1fr));
+  grid-template-columns:repeat(4,minmax(0,1fr));
   gap:16px;
+  align-items:stretch;
 }
 
 .tool{
-  display:block;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  min-height:145px;
   background:white;
-  padding:22px 10px;
+  padding:22px 12px;
   border:1px solid #e3e9f2;
   border-radius:14px;
   text-align:center;
@@ -92,6 +97,7 @@ main h2{
 .emoji{
   font-size:32px;
   margin-bottom:12px;
+  line-height:1.2;
 }
 
 .tool h3{
@@ -130,6 +136,7 @@ footer{
   }
 
   .tool{
+    min-height:135px;
     padding:18px 8px;
   }
 
@@ -157,7 +164,6 @@ footer{
 </div>
 
 <main>
-
 <h2>Explore Free Tools</h2>
 
 <div class="grid" id="tools">
@@ -180,7 +186,7 @@ footer{
   <p>Separate PDF pages</p>
 </a>
 
-<a class="tool"href="#"
+<a class="tool" href="image-compressor.html">
   <div class="emoji">🖼️</div>
   <h3>Image Compressor</h3>
   <p>Reduce image size</p>
@@ -210,7 +216,6 @@ footer{
   <p>Calculate exact age</p>
 </a>
 
-<!-- BMI Calculator -->
 <a class="tool" href="bmi-calculator.html">
   <div class="emoji">⚖️</div>
   <h3>BMI Calculator</h3>
@@ -273,7 +278,7 @@ function filterTools(){
   document.querySelectorAll(".tool").forEach(tool=>{
     tool.style.display=
       tool.innerText.toLowerCase().includes(query)
-      ? "block"
+      ? "flex"
       : "none";
   });
 }
