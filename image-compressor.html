@@ -4,284 +4,389 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-<title>Life Assistant 360 - Free Online Tools</title>
-<meta name="description" content="Free online PDF, image, calculator and student tools in one place.">
+<title>Image Compressor - Life Assistant 360</title>
 
 <style>
-*{
-  box-sizing:border-box;
-  margin:0;
-  padding:0;
-}
-
+*{box-sizing:border-box;margin:0;padding:0}
 body{
-  font-family:Arial,sans-serif;
-  background:#f3f6fb;
-  color:#172033;
+ font-family:Arial,sans-serif;
+ background:#f3f5fa;
+ color:#222;
+ padding:18px;
 }
-
-header{
-  background:linear-gradient(135deg,#142b50,#1765c1);
-  color:white;
-  text-align:center;
-  padding:35px 15px;
+.container{
+ max-width:850px;
+ margin:20px auto;
+ background:white;
+ padding:25px;
+ border-radius:16px;
+ box-shadow:0 4px 20px #0001;
 }
-
-header h1{
-  font-size:30px;
-  margin-bottom:10px;
+h1{text-align:center;color:#315bea;margin-bottom:10px}
+.subtitle{text-align:center;color:#666;margin-bottom:25px}
+.upload{
+ border:2px dashed #315bea;
+ border-radius:12px;
+ padding:30px 15px;
+ text-align:center;
+ background:#f7f9ff;
+ margin-bottom:20px;
 }
-
-header p{
-  color:#dceaff;
-  font-size:15px;
+input,select,button{
+ width:100%;
+ padding:12px;
+ border:1px solid #ccc;
+ border-radius:8px;
+ font-size:15px;
+ margin-top:8px;
 }
-
-.search{
-  max-width:650px;
-  margin:25px auto;
-  padding:0 15px;
+button{
+ background:#315bea;
+ color:white;
+ border:0;
+ cursor:pointer;
+ font-weight:bold;
 }
-
-.search input{
-  width:100%;
-  padding:16px;
-  border:1px solid #d8e0ec;
-  border-radius:12px;
-  font-size:16px;
-  outline:none;
-}
-
-main{
-  max-width:1250px;
-  margin:30px auto;
-  padding:0 18px;
-}
-
-main h2{
-  font-size:23px;
-  margin-bottom:22px;
-}
-
+button:hover{background:#2045c7}
+.section{margin:18px 0}
+label{font-weight:bold;display:block;margin-bottom:5px}
 .grid{
-  display:grid;
-  grid-template-columns:repeat(4,minmax(0,1fr));
-  gap:16px;
-  align-items:stretch;
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:15px;
 }
-
-.tool{
-  display:flex;
-  flex-direction:column;
-  align-items:center;
-  justify-content:center;
-  min-height:145px;
-  background:white;
-  padding:22px 12px;
-  border:1px solid #e3e9f2;
-  border-radius:14px;
-  text-align:center;
-  text-decoration:none;
-  color:#172033;
-  min-width:0;
-  transition:0.2s;
+.preview{
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:15px;
+ margin-top:20px;
 }
-
-.tool:hover{
-  transform:translateY(-4px);
-  box-shadow:0 7px 20px #00000012;
-  border-color:#1765c1;
+.preview-box{
+ background:#f5f6fa;
+ padding:12px;
+ border-radius:10px;
+ text-align:center;
+ min-width:0;
 }
-
-.emoji{
-  font-size:32px;
-  margin-bottom:12px;
-  line-height:1.2;
+.preview img{
+ width:100%;
+ max-height:230px;
+ object-fit:contain;
+ margin-top:10px;
 }
-
-.tool h3{
-  font-size:15px;
-  margin-bottom:8px;
+.result{
+ background:#eef5ff;
+ padding:15px;
+ border-radius:10px;
+ margin-top:20px;
+ line-height:1.8;
 }
-
-.tool p{
-  font-size:12px;
-  color:#68758a;
-  line-height:1.5;
+.download{
+ display:block;
+ text-align:center;
+ background:#159447;
+ color:white;
+ padding:13px;
+ border-radius:8px;
+ text-decoration:none;
+ margin-top:15px;
+ font-weight:bold;
 }
-
-footer{
-  text-align:center;
-  padding:30px 15px;
-  color:#68758a;
-  font-size:13px;
-  margin-top:30px;
+.info{
+ margin-top:28px;
+ line-height:1.7;
 }
-
-@media(max-width:1000px){
-  .grid{
-    grid-template-columns:repeat(3,minmax(0,1fr));
-  }
-}
-
+.info h2{color:#315bea;margin:15px 0 8px}
+.info li{margin-left:20px}
+#status{margin-top:12px;color:#315bea;font-weight:bold}
 @media(max-width:600px){
-  header h1{
-    font-size:25px;
-  }
-
-  .grid{
-    grid-template-columns:repeat(2,minmax(0,1fr));
-    gap:12px;
-  }
-
-  .tool{
-    min-height:135px;
-    padding:18px 8px;
-  }
-
-  .tool h3{
-    font-size:14px;
-  }
+ .container{padding:17px}
+ .grid,.preview{grid-template-columns:1fr}
 }
 </style>
 </head>
 
 <body>
 
-<header>
-  <h1>Life Assistant 360</h1>
-  <p>All Your Daily Online Tools in One Place</p>
-</header>
+<div class="container">
 
-<div class="search">
-  <input
-    type="search"
-    id="search"
-    placeholder="Search your tools..."
-    oninput="filterTools()"
-  >
+<h1>Image Compressor</h1>
+<p class="subtitle">Compress and convert images online for free</p>
+
+<div class="upload">
+ <h3>Select Your Image</h3>
+ <p style="margin:10px;color:#666">JPG, JPEG, PNG and WEBP supported</p>
+ <input type="file" id="file" accept="image/jpeg,image/png,image/webp">
 </div>
 
-<main>
-<h2>Explore Free Tools</h2>
+<div class="grid">
 
-<div class="grid" id="tools">
+ <div class="section">
+  <label>Output Format</label>
+  <select id="format">
+   <option value="image/jpeg">JPG / JPEG</option>
+   <option value="image/png">PNG</option>
+   <option value="image/webp">WEBP</option>
+  </select>
+ </div>
 
-<a class="tool" href="#">
-  <div class="emoji">📄</div>
-  <h3>PDF Compressor</h3>
-  <p>Reduce PDF file size</p>
-</a>
-
-<a class="tool" href="#">
-  <div class="emoji">📚</div>
-  <h3>PDF Merger</h3>
-  <p>Combine PDF files</p>
-</a>
-
-<a class="tool" href="#">
-  <div class="emoji">✂️</div>
-  <h3>PDF Splitter</h3>
-  <p>Separate PDF pages</p>
-</a>
-
-<a class="tool" href="image-compressor.html">
-  <div class="emoji">🖼️</div>
-  <h3>Image Compressor</h3>
-  <p>Reduce image size</p>
-</a>
-
-<a class="tool" href="#">
-  <div class="emoji">📐</div>
-  <h3>Image Resizer</h3>
-  <p>Resize your images</p>
-</a>
-
-<a class="tool" href="#">
-  <div class="emoji">🔄</div>
-  <h3>JPG to PNG</h3>
-  <p>Convert image format</p>
-</a>
-
-<a class="tool" href="percentage-calculator.html">
-  <div class="emoji">📊</div>
-  <h3>Percentage Calculator</h3>
-  <p>Calculate percentages</p>
-</a>
-
-<a class="tool" href="age-calculator.html">
-  <div class="emoji">🎂</div>
-  <h3>Age Calculator</h3>
-  <p>Calculate exact age</p>
-</a>
-
-<a class="tool" href="bmi-calculator.html">
-  <div class="emoji">⚖️</div>
-  <h3>BMI Calculator</h3>
-  <p>Calculate BMI and weight category</p>
-</a>
-
-<a class="tool" href="marks-calculator.html">
-  <div class="emoji">📝</div>
-  <h3>Marks Calculator</h3>
-  <p>Calculate marks and grades</p>
-</a>
-
-<a class="tool" href="qr-generator.html">
-  <div class="emoji">🔳</div>
-  <h3>QR Code Generator</h3>
-  <p>Create QR codes</p>
-</a>
-
-<a class="tool" href="stopwatch.html">
-  <div class="emoji">⏱️</div>
-  <h3>Stopwatch</h3>
-  <p>Track your time</p>
-</a>
-
-<a class="tool" href="calculator.html">
-  <div class="emoji">🧮</div>
-  <h3>Calculator</h3>
-  <p>Simple online calculator</p>
-</a>
-
-<a class="tool" href="#">
-  <div class="emoji">📃</div>
-  <h3>Resume Maker</h3>
-  <p>Create a professional resume</p>
-</a>
-
-<a class="tool" href="#">
-  <div class="emoji">✍️</div>
-  <h3>Application Writer</h3>
-  <p>Write useful applications</p>
-</a>
-
-<a class="tool" href="#">
-  <div class="emoji">🧭</div>
-  <h3>Smart Compass</h3>
-  <p>Find directions</p>
-</a>
+ <div class="section">
+  <label>Compression Quality</label>
+  <select id="preset">
+   <option value="0.9">High Quality</option>
+   <option value="0.7" selected>Medium Quality</option>
+   <option value="0.4">Low Size</option>
+   <option value="custom">Custom</option>
+  </select>
+ </div>
 
 </div>
-</main>
 
-<footer>
-  © 2026 Life Assistant 360 | Free Online Tools
-</footer>
+<div class="section">
+ <label>Custom Quality: <span id="qualityValue">70%</span></label>
+ <input type="range" id="quality" min="10" max="100" value="70">
+</div>
+
+<div class="section">
+ <label>Target Size (KB) - Optional</label>
+ <input type="number" id="target" min="1" placeholder="Example: 100">
+ <small style="color:#777">Target size approximate hai. Exact size guaranteed nahi hai.</small>
+</div>
+
+<button id="compress">Compress Image</button>
+<p id="status"></p>
+
+<div class="preview">
+
+ <div class="preview-box">
+  <b>Original Image</b>
+  <img id="originalPreview" alt="Original image preview">
+  <p id="originalSize"></p>
+ </div>
+
+ <div class="preview-box">
+  <b>Compressed Image</b>
+  <img id="compressedPreview" alt="Compressed image preview">
+  <p id="compressedSize"></p>
+ </div>
+
+</div>
+
+<div class="result" id="result" style="display:none">
+ <h3>Compression Result</h3>
+ <p id="saved"></p>
+ <p id="percentage"></p>
+ <a id="download" class="download" download="compressed-image.jpg">
+  Download Compressed Image
+ </a>
+</div>
+
+<div class="info">
+
+<h2>About Image Compressor</h2>
+<p>
+This free online image compressor helps reduce image file size.
+You can select an image, choose the output format and adjust
+quality before downloading.
+</p>
+
+<h2>Supported Input Formats</h2>
+<ul>
+<li>JPG / JPEG</li>
+<li>PNG</li>
+<li>WEBP</li>
+</ul>
+
+<h2>Available Output Formats</h2>
+<ul>
+<li>JPG / JPEG</li>
+<li>PNG</li>
+<li>WEBP</li>
+</ul>
+
+<h2>Image Conversion</h2>
+<ul>
+<li>JPG to PNG</li>
+<li>JPG to WEBP</li>
+<li>PNG to JPG</li>
+<li>PNG to WEBP</li>
+<li>WEBP to JPG</li>
+<li>WEBP to PNG</li>
+</ul>
+
+<h2>What This Tool Cannot Do</h2>
+<ul>
+<li>GIF, SVG, HEIC and RAW files are not supported.</li>
+<li>PNG is a lossless format, so its quality slider does not reduce image quality.</li>
+<li>JPG does not support transparency. Transparent areas become white.</li>
+<li>Very large images may fail if the device has insufficient memory.</li>
+<li>Original camera metadata may not be preserved.</li>
+</ul>
+
+<h2>Privacy</h2>
+<p>
+Image processing takes place in your browser. Your selected image
+is not uploaded to our server by this tool.
+</p>
+
+</div>
+
+</div>
 
 <script>
-function filterTools(){
-  const query=document.getElementById("search").value.toLowerCase();
+const fileInput = document.getElementById("file");
+const formatInput = document.getElementById("format");
+const presetInput = document.getElementById("preset");
+const qualityInput = document.getElementById("quality");
+const qualityValue = document.getElementById("qualityValue");
+const statusText = document.getElementById("status");
 
-  document.querySelectorAll(".tool").forEach(tool=>{
-    tool.style.display=
-      tool.innerText.toLowerCase().includes(query)
-      ? "flex"
-      : "none";
-  });
+let originalImage = null;
+let originalURL = null;
+let compressedURL = null;
+let originalFile = null;
+
+function formatSize(bytes){
+ if(bytes < 1024) return bytes + " bytes";
+ if(bytes < 1024*1024) return (bytes/1024).toFixed(2)+" KB";
+ return (bytes/(1024*1024)).toFixed(2)+" MB";
 }
+
+presetInput.addEventListener("change",()=>{
+ if(presetInput.value !== "custom"){
+  qualityInput.value = Math.round(Number(presetInput.value)*100);
+  qualityValue.textContent = qualityInput.value+"%";
+ }
+});
+
+qualityInput.addEventListener("input",()=>{
+ presetInput.value = "custom";
+ qualityValue.textContent = qualityInput.value+"%";
+});
+
+fileInput.addEventListener("change",()=>{
+ const file = fileInput.files[0];
+ if(!file) return;
+
+ if(!["image/jpeg","image/png","image/webp"].includes(file.type)){
+  alert("Please select JPG, PNG or WEBP image.");
+  fileInput.value="";
+  return;
+ }
+
+ originalFile = file;
+
+ if(originalURL) URL.revokeObjectURL(originalURL);
+ if(compressedURL) URL.revokeObjectURL(compressedURL);
+
+ originalURL = URL.createObjectURL(file);
+ originalImage = new Image();
+
+ originalImage.onload = ()=>{
+  document.getElementById("originalPreview").src = originalURL;
+  document.getElementById("originalSize").textContent =
+   "Size: "+formatSize(file.size);
+  document.getElementById("compressedPreview").removeAttribute("src");
+  document.getElementById("compressedSize").textContent="";
+  document.getElementById("result").style.display="none";
+  statusText.textContent="Image selected successfully.";
+ };
+
+ originalImage.onerror=()=>{
+  statusText.textContent="Image could not be opened.";
+ };
+
+ originalImage.src=originalURL;
+});
+
+function canvasBlob(canvas,type,quality){
+ return new Promise(resolve=>{
+  canvas.toBlob(resolve,type,quality);
+ });
+}
+
+document.getElementById("compress").addEventListener("click",async()=>{
+ if(!originalImage || !originalFile){
+  alert("Please select an image first.");
+  return;
+ }
+
+ const button=document.getElementById("compress");
+ button.disabled=true;
+ button.textContent="Compressing...";
+ statusText.textContent="Please wait...";
+
+ try{
+  const canvas=document.createElement("canvas");
+  canvas.width=originalImage.naturalWidth;
+  canvas.height=originalImage.naturalHeight;
+
+  const ctx=canvas.getContext("2d");
+
+  const type=formatInput.value;
+  const targetKB=Number(document.getElementById("target").value);
+  let quality=Number(qualityInput.value)/100;
+
+  if(type==="image/jpeg"){
+   ctx.fillStyle="#ffffff";
+   ctx.fillRect(0,0,canvas.width,canvas.height);
+  }
+
+  ctx.drawImage(originalImage,0,0);
+
+  let blob=await canvasBlob(canvas,type,quality);
+
+  if(!blob) throw new Error("Image conversion failed.");
+
+  if(targetKB>0 && type!=="image/png"){
+   const targetBytes=targetKB*1024;
+
+   for(let i=0;i<12 && blob.size>targetBytes && quality>0.1;i++){
+    quality=Math.max(0.1,quality-0.08);
+    blob=await canvasBlob(canvas,type,quality);
+    if(!blob) throw new Error("Compression failed.");
+   }
+  }
+
+  if(compressedURL) URL.revokeObjectURL(compressedURL);
+
+  compressedURL=URL.createObjectURL(blob);
+
+  document.getElementById("compressedPreview").src=compressedURL;
+  document.getElementById("compressedSize").textContent=
+   "Size: "+formatSize(blob.size);
+
+  const difference=originalFile.size-blob.size;
+  const percent=(difference/originalFile.size)*100;
+
+  document.getElementById("saved").textContent=
+   difference>=0
+   ? "Space Saved: "+formatSize(difference)
+   : "File Size Increased: "+formatSize(Math.abs(difference));
+
+  document.getElementById("percentage").textContent=
+   difference>=0
+   ? "Reduction: "+percent.toFixed(2)+"%"
+   : "Increase: "+Math.abs(percent).toFixed(2)+"%";
+
+  const extension=type==="image/jpeg"?"jpg":
+                  type==="image/png"?"png":"webp";
+
+  const link=document.getElementById("download");
+  link.href=compressedURL;
+  link.download="compressed-image."+extension;
+
+  document.getElementById("result").style.display="block";
+
+  statusText.textContent="Image processed successfully.";
+
+ }catch(error){
+  statusText.textContent="Error: "+error.message;
+ }finally{
+  button.disabled=false;
+  button.textContent="Compress Image";
+ }
+});
 </script>
 
 </body>
