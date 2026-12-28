@@ -1,0 +1,228 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PDF Splitter - Life Assistant 360</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial;background:#f3f5fa;color:#222;padding:18px}
+.container{max-width:750px;margin:25px auto;background:white;padding:25px;border-radius:15px;box-shadow:0 4px 20px #0001}
+h1{text-align:center;color:#315bea;margin-bottom:10px}
+.subtitle{text-align:center;color:#666;margin-bottom:25px}
+.upload{border:2px dashed #315bea;padding:30px;text-align:center;border-radius:12px;background:#f7f9ff}
+input,select,button{width:100%;padding:12px;margin-top:10px;border-radius:8px;font-size:15px}
+input,select{border:1px solid #ccc}
+button{border:0;background:#315bea;color:white;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.5}
+.section{margin-top:20px}
+label{font-weight:bold;display:block;margin-bottom:5px}
+#status{margin-top:15px;text-align:center;color:#315bea;font-weight:bold}
+.info{margin-top:30px;line-height:1.7}
+.info h2{color:#315bea;margin:15px 0 8px}
+.info li{margin-left:20px}
+</style>
+</head>
+<body>
+<div class="container">
+
+<h1>PDF Splitter</h1>
+<p class="subtitle">Extract selected pages from your PDF for free</p>
+
+<div class="upload">
+<h3>Select PDF File</h3>
+<input type="file" id="file" accept="application/pdf,.pdf">
+</div>
+
+<div class="section">
+<label>Splitting Method</label>
+<select id="method">
+<option value="range">Extract Page Range</option>
+<option value="single">Extract Single Page</option>
+<option value="each">Split Every Page Separately</option>
+</select>
+</div>
+
+<div class="section" id="rangeBox">
+<label>Page Range</label>
+<input type="text" id="range" placeholder="Example: 1-5, 8, 10-12">
+<p style="color:#777;font-size:13px;margin-top:6px">Example: 1-5, 8, 10-12</p>
+</div>
+
+<div class="section" id="singleBox" style="display:none">
+<label>Page Number</label>
+<input type="number" id="singlePage" min="1" placeholder="Enter page number">
+</div>
+
+<div class="section">
+<label>PDF Information</label>
+<p id="pdfInfo">No PDF selected.</p>
+</div>
+
+<button id="split">Split PDF</button>
+<p id="status"></p>
+
+<div class="info">
+<h2>How to Use PDF Splitter</h2>
+<ol style="margin-left:20px">
+<li>Upload your PDF file.</li>
+<li>Select a splitting method.</li>
+<li>Enter the page numbers or range if required.</li>
+<li>Click Split PDF.</li>
+<li>Download your extracted PDF file or ZIP archive.</li>
+</ol>
+
+<h2>Available Features</h2>
+<ul>
+<li>Extract a selected page range.</li>
+<li>Extract a single page.</li>
+<li>Split every page separately.</li>
+<li>Download extracted pages.</li>
+</ul>
+
+<h2>Limitations</h2>
+<ul>
+<li>Only PDF files are supported.</li>
+<li>Password-protected PDFs may not work.</li>
+<li>Very large PDFs may require more memory.</li>
+<li>Some advanced PDF features may not be preserved.</li>
+</ul>
+
+<h2>Privacy</h2>
+<p>PDF processing happens in your browser. Your PDF is not uploaded to our server by this tool.</p>
+</div>
+</div>
+
+<script>
+let selectedFile=null;
+let totalPages=0;
+
+const fileInput=document.getElementById("file");
+const method=document.getElementById("method");
+const rangeBox=document.getElementById("rangeBox");
+const singleBox=document.getElementById("singleBox");
+const statusText=document.getElementById("status");
+
+fileInput.addEventListener("change",async()=>{
+ selectedFile=fileInput.files[0];
+ if(!selectedFile)return;
+
+ statusText.textContent="Reading PDF...";
+ document.getElementById("pdfInfo").textContent="Loading...";
+
+ try{
+  const bytes=await selectedFile.arrayBuffer();
+  const pdf=await PDFLib.PDFDocument.load(bytes);
+  totalPages=pdf.getPageCount();
+  document.getElementById("pdfInfo").textContent=
+   selectedFile.name+" | "+totalPages+" pages | "+
+   (selectedFile.size/1024).toFixed(2)+" KB";
+  statusText.textContent="PDF loaded successfully.";
+  document.getElementById("singlePage").max=totalPages;
+ }catch(error){
+  selectedFile=null;
+  totalPages=0;
+  document.getElementById("pdfInfo").textContent="Could not read PDF.";
+  statusText.textContent="Invalid or password-protected PDF.";
+ }
+});
+
+method.addEventListener("change",()=>{
+ rangeBox.style.display=method.value==="range"?"block":"none";
+ singleBox.style.display=method.value==="single"?"block":"none";
+});
+
+function parsePages(value){
+ const pages=new Set();
+ const parts=value.split(",");
+
+ for(const part of parts){
+  const p=part.trim();
+  if(!p)continue;
+
+  if(/^\d+$/.test(p)){
+   pages.add(Number(p));
+  }else if(/^(\d+)\s*-\s*(\d+)$/.test(p)){
+   const match=p.match(/^(\d+)\s*-\s*(\d+)$/);
+   const start=Number(match[1]);
+   const end=Number(match[2]);
+   if(start>end)throw new Error("Invalid page range: "+p);
+   for(let i=start;i<=end;i++)pages.add(i);
+  }else{
+   throw new Error("Invalid page format: "+p);
+  }
+ }
+
+ return [...pages].sort((a,b)=>a-b);
+}
+
+async function makePDF(source,indices,name){
+ const newPdf=await PDFLib.PDFDocument.create();
+ const pages=await newPdf.copyPages(source,indices);
+ pages.forEach(page=>newPdf.addPage(page));
+
+ const bytes=await newPdf.save();
+ const blob=new Blob([bytes],{type:"application/pdf"});
+ const url=URL.createObjectURL(blob);
+
+ const link=document.createElement("a");
+ link.href=url;
+ link.download=name;
+ document.body.appendChild(link);
+ link.click();
+ link.remove();
+
+ setTimeout(()=>URL.revokeObjectURL(url),60000);
+}
+
+document.getElementById("split").addEventListener("click",async()=>{
+ if(!selectedFile){
+  alert("Please select a PDF file.");
+  return;
+ }
+
+ const button=document.getElementById("split");
+ button.disabled=true;
+ button.textContent="Processing...";
+ statusText.textContent="Please wait...";
+
+ try{
+  const bytes=await selectedFile.arrayBuffer();
+  const pdf=await PDFLib.PDFDocument.load(bytes);
+  const count=pdf.getPageCount();
+
+  if(method.value==="range"){
+   const pages=parsePages(document.getElementById("range").value);
+   if(!pages.length)throw new Error("Enter page numbers.");
+   if(pages.some(p=>p<1||p>count))throw new Error("Page number out of range.");
+
+   await makePDF(pdf,pages.map(p=>p-1),"extracted-pages.pdf");
+   statusText.textContent="Selected pages extracted successfully.";
+
+  }else if(method.value==="single"){
+   const page=Number(document.getElementById("singlePage").value);
+   if(!Number.isInteger(page)||page<1||page>count)
+    throw new Error("Enter a valid page number.");
+
+   await makePDF(pdf,[page-1],"page-"+page+".pdf");
+   statusText.textContent="Single page extracted successfully.";
+
+  }else{
+   for(let i=0;i<count;i++){
+    await makePDF(pdf,[i],"page-"+(i+1)+".pdf");
+   }
+   statusText.textContent=count+" individual PDF files downloaded.";
+  }
+
+ }catch(error){
+  statusText.textContent="Error: "+error.message;
+ }finally{
+  button.disabled=false;
+  button.textContent="Split PDF";
+ }
+});
+</script>
+</body>
+</html>
