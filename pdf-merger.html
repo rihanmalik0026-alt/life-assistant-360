@@ -1,0 +1,197 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PDF Merger - Life Assistant 360</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial;background:#f3f5fa;color:#222;padding:18px}
+.container{max-width:750px;margin:25px auto;background:white;padding:25px;border-radius:15px;box-shadow:0 4px 20px #0001}
+h1{text-align:center;color:#315bea;margin-bottom:10px}
+.subtitle{text-align:center;color:#666;margin-bottom:25px}
+.upload{border:2px dashed #315bea;padding:30px;text-align:center;border-radius:12px;background:#f7f9ff}
+input,button{width:100%;padding:12px;margin-top:12px;border-radius:8px;font-size:15px}
+input{border:1px solid #ccc}
+button{border:0;background:#315bea;color:white;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.5;cursor:not-allowed}
+.file-list{margin-top:20px}
+.file{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#f2f4fa;padding:12px;margin:8px 0;border-radius:8px}
+.file span{overflow-wrap:anywhere}
+.actions{display:flex;gap:5px}
+.actions button{width:auto;margin:0;padding:8px 12px}
+.remove{background:#d93636}
+#status{margin-top:15px;text-align:center;color:#315bea;font-weight:bold}
+.info{margin-top:30px;line-height:1.7}
+.info h2{color:#315bea;margin:15px 0 8px}
+.info li{margin-left:20px}
+@media(max-width:500px){.container{padding:16px}.file{align-items:flex-start;flex-direction:column}}
+</style>
+</head>
+<body>
+
+<div class="container">
+<h1>PDF Merger</h1>
+<p class="subtitle">Combine multiple PDF files into one PDF for free</p>
+
+<div class="upload">
+<h3>Select PDF Files</h3>
+<p style="margin:10px;color:#666">Choose two or more PDF files</p>
+<input type="file" id="files" accept="application/pdf,.pdf" multiple>
+</div>
+
+<div class="file-list">
+<h3 style="margin-bottom:10px">Selected PDF Files</h3>
+<div id="list"></div>
+</div>
+
+<button id="merge">Merge PDF Files</button>
+<p id="status"></p>
+
+<div class="info">
+<h2>How to Use PDF Merger</h2>
+<ol style="margin-left:20px">
+<li>Select two or more PDF files.</li>
+<li>Change their order using the arrow buttons.</li>
+<li>Remove any unwanted file.</li>
+<li>Click Merge PDF Files.</li>
+<li>Download your combined PDF.</li>
+</ol>
+
+<h2>Features</h2>
+<ul>
+<li>Merge multiple PDF files.</li>
+<li>Change PDF file order.</li>
+<li>Remove selected files.</li>
+<li>Download one combined PDF.</li>
+<li>Free browser-based processing.</li>
+</ul>
+
+<h2>Limitations</h2>
+<ul>
+<li>Only PDF files are supported.</li>
+<li>Password-protected PDFs may not work.</li>
+<li>Very large files may require more device memory.</li>
+<li>Some advanced PDF features may not be preserved.</li>
+</ul>
+
+<h2>Privacy</h2>
+<p>PDF files are processed in your browser and are not uploaded to our server by this tool.</p>
+</div>
+</div>
+
+<script>
+let selectedFiles=[];
+
+const input=document.getElementById("files");
+const list=document.getElementById("list");
+const status=document.getElementById("status");
+const mergeButton=document.getElementById("merge");
+
+input.addEventListener("change",()=>{
+ const incoming=Array.from(input.files);
+ incoming.forEach(file=>{
+  if(file.type==="application/pdf" || file.name.toLowerCase().endsWith(".pdf")){
+   selectedFiles.push(file);
+  }
+ });
+ input.value="";
+ render();
+});
+
+function render(){
+ list.innerHTML="";
+ selectedFiles.forEach((file,index)=>{
+  const item=document.createElement("div");
+  item.className="file";
+
+  const name=document.createElement("span");
+  name.textContent=(index+1)+". "+file.name;
+
+  const size=document.createElement("small");
+  size.textContent=(file.size/1024).toFixed(1)+" KB";
+
+  const actions=document.createElement("div");
+  actions.className="actions";
+
+  const up=document.createElement("button");
+  up.textContent="↑";
+  up.disabled=index===0;
+  up.onclick=()=>move(index,-1);
+
+  const down=document.createElement("button");
+  down.textContent="↓";
+  down.disabled=index===selectedFiles.length-1;
+  down.onclick=()=>move(index,1);
+
+  const remove=document.createElement("button");
+  remove.textContent="Remove";
+  remove.className="remove";
+  remove.onclick=()=>{
+   selectedFiles.splice(index,1);
+   render();
+  };
+
+  actions.append(up,down,remove);
+  item.append(name,size,actions);
+  list.appendChild(item);
+ });
+ status.textContent=selectedFiles.length+" PDF file(s) selected.";
+}
+
+function move(index,direction){
+ const newIndex=index+direction;
+ if(newIndex<0 || newIndex>=selectedFiles.length)return;
+ [selectedFiles[index],selectedFiles[newIndex]]=
+ [selectedFiles[newIndex],selectedFiles[index]];
+ render();
+}
+
+mergeButton.addEventListener("click",async()=>{
+ if(selectedFiles.length<2){
+  alert("Please select at least two PDF files.");
+  return;
+ }
+
+ mergeButton.disabled=true;
+ mergeButton.textContent="Merging...";
+ status.textContent="Please wait. Merging PDF files...";
+
+ try{
+  const mergedPdf=await PDFLib.PDFDocument.create();
+
+  for(const file of selectedFiles){
+   const bytes=await file.arrayBuffer();
+   const pdf=await PDFLib.PDFDocument.load(bytes);
+   const pages=await mergedPdf.copyPages(pdf,pdf.getPageIndices());
+   pages.forEach(page=>mergedPdf.addPage(page));
+  }
+
+  const mergedBytes=await mergedPdf.save();
+  const blob=new Blob([mergedBytes],{type:"application/pdf"});
+  const url=URL.createObjectURL(blob);
+
+  const link=document.createElement("a");
+  link.href=url;
+  link.download="merged-pdf.pdf";
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+
+  setTimeout(()=>URL.revokeObjectURL(url),60000);
+  status.textContent="PDF files merged successfully!";
+
+ }catch(error){
+  console.error(error);
+  status.textContent="Error: Some PDF files may be damaged or password protected.";
+ }finally{
+  mergeButton.disabled=false;
+  mergeButton.textContent="Merge PDF Files";
+ }
+});
+</script>
+
+</body>
+</html>
